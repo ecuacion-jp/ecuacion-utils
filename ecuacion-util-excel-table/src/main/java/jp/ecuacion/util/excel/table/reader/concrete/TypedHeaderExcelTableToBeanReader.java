@@ -101,7 +101,7 @@ public class TypedHeaderExcelTableToBeanReader<T extends TypedExcelTableBean>
         int excelRowNumber = dataStartExcelRowNumber + i;
         new Violations()
             .addAll(Validation.buildDefaultValidatorFactory().getValidator().validate(bean))
-            .messageParameters(Violations.newMessageParameters().isMessageWithItemName(true)
+            .messageParameters(Violations.newMessageParameters().showsItemName(true)
                 .messagePostfix(Arg.message(msgId, getSheetName(), String.valueOf(excelRowNumber))))
             .throwIfAny();
       }
