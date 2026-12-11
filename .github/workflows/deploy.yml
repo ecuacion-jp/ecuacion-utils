@@ -31,6 +31,18 @@ jobs:
       - uses: ecuacion-jp/ecuacion-lib/.github/actions/resolve-tag@main
         id: tag
 
+      # "Update versions" below picks the latest versions on Maven Central, so stop here when the
+      # latest release has not been published there yet. A version pinned in pom.xml (not a SNAPSHOT,
+      # such as on a maintenance branch) is neither checked nor updated. Pin <parent> as well then.
+      - uses: ecuacion-jp/ecuacion-lib/.github/actions/check-published-on-maven-central@main
+        id: lib
+        with:
+          repository: ecuacion-jp/ecuacion-lib
+          group-id: jp.ecuacion.lib
+          artifact-id: ecuacion-lib-dependencies
+          pom: ecuacion-utils/pom.xml
+          version-property: ecuacion-lib.version
+
       - uses: actions/setup-java@v5
         with:
           java-version: '21'
@@ -46,13 +58,16 @@ jobs:
         working-directory: ecuacion-utils
         env:
           NEW_VERSION: ${{ steps.tag.outputs.value }}
+          LIB_PINNED: ${{ steps.lib.outputs.pinned }}
         run: |
           mvn versions:set -DnewVersion="$NEW_VERSION" -DgenerateBackupPoms=false
           # -DallowPreReleases=true: since versions-maven-plugin 2.25, pre-release versions
           # (such as 5.0.0-rc.N or X.Y.Z-beta.N) are no longer offered by default, which would
           # leave the version at its SNAPSHOT value once the target becomes a pre-release.
-          mvn versions:update-parent -DallowPreReleases=true -DgenerateBackupPoms=false
-          mvn versions:update-properties -Dincludes=jp.ecuacion.lib -DallowPreReleases=true -DgenerateBackupPoms=false
+          if [ "$LIB_PINNED" != "true" ]; then
+            mvn versions:update-parent -DallowPreReleases=true -DgenerateBackupPoms=false
+            mvn versions:update-properties -Dincludes=jp.ecuacion.lib -DallowPreReleases=true -DgenerateBackupPoms=false
+          fi
 
       - name: Verify
         working-directory: ecuacion-utils
