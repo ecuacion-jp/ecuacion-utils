@@ -23,7 +23,7 @@ jobs:
       # On workflow_dispatch, check out the given tag instead of the branch the workflow was run
       # from, so that the published artifact is built from the tagged source. On a tag push the
       # ref is left empty, which keeps the default behavior (the pushed commit).
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           path: ecuacion-utils
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || '' }}
@@ -43,7 +43,7 @@ jobs:
           pom: ecuacion-utils/pom.xml
           version-property: ecuacion-lib.version
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: 'temurin'
