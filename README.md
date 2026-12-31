@@ -22,7 +22,7 @@ This library depends on `ecuacion-lib`. Major versions are compatible as follows
 
 | ecuacion-utils | ecuacion-lib |
 | --- | --- |
-| 5.x | 16.x |
+| 5.x | 17.x |
 
 ## Supported Languages
 
